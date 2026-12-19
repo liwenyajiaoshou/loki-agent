@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "project_name": "complex_ref",
+  "display_name": "复杂业务项目 20% 插槽范例（complex_ref）",
+  "default_branch": "main",
+  "docs_dir": "docs",
+  "archive_dir": "docs/archive",
+  "archive_order": "oldest_first",
+  "hot_ledger_max_lines": 150,
+  "lock_ttl_minutes": 90,
+  "fuse_max_rounds": 2,
+  "default_test_cmd": "python3 -m unittest discover -s tests -p 'test_*.py'",
+  "ledgers": {
+    "collaboration": "docs/PROJECT_COLLABORATION.md",
+    "current": "docs/PROJECT_CURRENT.md",
+    "decisions": "docs/PROJECT_DECISIONS.md",
+    "research": "docs/PROJECT_RESEARCH.md",
+    "pending_decisions": "docs/DECISIONS_PENDING.md"
+  },
+  "checks_module": ".loki/checks.py",
+  "dispatch": {
+    "default_model": "default",
+    "auto_conversation_service": true,
+    "sandbox_guardrail": true
+  }
+}

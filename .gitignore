@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Loki runtime state (locks, worktrees, capsules, fuse counters)
+.loki/write_lock.json
+.loki/worktrees/
+.loki/runtime/
+
+# OS / Editor
+.DS_Store
+*.swp
+*~
