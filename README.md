@@ -12,10 +12,29 @@
 </p>
 
 <p align="center">
-  极轻、零第三方依赖的多 Agent 线程协作、<code>git worktree</code> 分支时间线调度与交接基础设施（纯 Python 3 标准库，核心内核 <strong>896 行</strong>）。
+  灵感源自《洛基》剧集中的<strong>时间管理局（TVA）与时间树（Yggdrasil）</strong>——将 <code>main</code> 守护为始终洁净的「神圣时间线」，把每个 Agent 任务隔离到独立的 <code>git worktree</code> 分支时间线；验收通过即织入主干时间树（<code>loki weave</code>），路线失败即零痕迹剪枝（<code>loki prune</code>）。纯 Python 3 标准库，核心内核仅 <strong>896 行</strong>。
 </p>
 
-> Lightweight, zero-dependency multi-agent collaboration & `git worktree` timeline kernel (<900 LOC, pure Python 3 stdlib) with atomic write locks, auto-archiving hot ledgers, 2-round failure fuse, and honest read-only verification.
+> Inspired by the **Time Variance Authority (TVA)** and **Yggdrasil Time Tree** from *Loki*: guard `main` as the clean Sacred Timeline, isolate every agent task onto its own `git worktree` branched timeline, weave verified branches into the tree (`loki weave`), and prune dead ends with zero trace (`loki prune`). Zero dependencies, <900 LOC, pure Python 3 stdlib.
+
+---
+
+## 灵感与世界观：从时间管理局到时间树
+
+在剧集《洛基》里，时间管理局负责监控分叉、执行剪枝并归档历史；而在第二季终章，洛基手握无数发光时间线，将其编织为生生不息的翡翠时间树。`loki-agent` 把这套心智模型直接映射为**多 Agent 并发协作与代码治理的工程原语**：
+
+| 剧集意象 | 工程能力 | 对应命令 / 机制 |
+|---|---|---|
+| **神圣时间线（Sacred Timeline）** | 始终保持洁净、可发布、不被试验改动污染的主分支 | `main` 主仓洁净校验（脏工作区拒绝合入） |
+| **分支时间线（Branched Timelines）** | 每次派单自动拉起独立隔离 `git worktree`、临时分支与回滚标，变体互不干扰 | `loki dispatch` |
+| **编织时间树（Weaving the Time Tree）** | 验收通过后将有效分支安全织回主干、清零熔断计数、清理临时现场并释放锁 | `loki weave` |
+| **时间剪枝（Pruning）** | 失败或废弃分支一键零痕迹抹除 worktree、临时分支与回滚标，主干毫发无损 | `loki prune` |
+| **时间门控写锁（Temporal Lock）** | `O_CREAT \| O_EXCL` 原子物理写锁 + TTL 死锁自动接管，严防多变体并发互踩 | `loki lock` |
+| **时间管理局监控台（Timeline Monitor）** | 2 秒一屏战情总览 + 毫秒级只读核验，三层诚实状态绝不粉饰就绪 | `loki status` / `loki verify` |
+| **时间织布机过载熔断（Loom Meltdown Fuse）** | 连续 2 轮失败或架构分歧立即熔断：自动释放写锁、保留现场并吐出单行「顾问接棒」提示词 | `loki fail` |
+| **管理局档案室与签发台（Archives & Directives）** | 四张热账本严守 150 行上限自动按月冷归档，待拍板四要素批量签发落盘 | `loki archive` / `loki decide` |
+
+> 说明：本项目是致敬时间线叙事意象的独立开源工程工具，与 Marvel / Disney 无任何隶属或授权关系。
 
 ---
 
@@ -40,7 +59,7 @@
 <p align="center">
   <img src="assets/timeline-loom.jpg" alt="Loki Timeline Loom — Branch, Weave, and Prune" width="94%" />
   <br />
-  <em>时间线织布机意象：<code>dispatch</code> 分支隔离 · <code>weave</code> 验过织回主干 · <code>prune</code> 失败零痕迹剪枝</em>
+  <em>时间树与管理局监控台意象：<code>dispatch</code> 开启分支时间线 · <code>weave</code> 验过织入时间树 · <code>prune</code> 废弃分支零痕迹剪枝</em>
 </p>
 
 ```mermaid
@@ -92,29 +111,29 @@ loki decide P01=采纳 --note "确认执行"
 
 ## CLI 命令速查表
 
-| 命令 | 说明 |
-|---|---|
-| `loki init [--name <proj>]` | 在新仓库生成 `.loki/project.json`、5 张标准文档、极简 `AGENTS.md`（不覆盖已有）并安全追加 `.gitignore` |
-| `loki status [--json]` | 一屏输出分支/HEAD、写锁、活跃 worktree 时间线、待拍板红灯数、熔断告警与交接新鲜度 |
-| `loki verify --fast \| --full [--json]` | 只读核验（`--fast` 毫秒级核心 + 快速插件；`--full` 并发执行全部插件，带超时保护） |
-| `loki dispatch <id> --goal ...` | 加物理写锁 + 打回滚标 + 建隔离 worktree + 打包最小施工胶囊 + 自动派单或单行降级 |
-| `loki poll <conversation_id> [--timeout 5]` | 查询本机 `ConversationService/GetConversation` 子会话运行状态 |
-| `loki weave <id> [--skip-verify]` | 校验主仓洁净与测试通过后织回主分支、清理 worktree/分支、清零熔断计数并释放写锁 |
-| `loki prune <id> [--force]` | 强制删除 worktree、分支与回滚标并释放写锁，主分支零痕迹 |
-| `loki fail <id> --reason ... [--conflict]` | 记录失败轮次；满 2 轮或 `--conflict` 立即熔断释放写锁并吐出单行「顾问接棒」提示词 |
-| `loki archive [--dry-run] [--limit 150]` | 将超限热账本最旧条目按月追加至 `docs/archive/YYYY-MM/` |
-| `loki decide [--list \| P01=采纳 \| --all-recommended]` | 查看或批量拍板 `DECISIONS_PENDING.md` 并追加落盘至 `PROJECT_DECISIONS.md` |
-| `loki lock status \| acquire \| release [--force]` | 查看或手动管理 `.loki/write_lock.json` 物理写锁 |
+| 命令 | 剧集意象 | 说明 |
+|---|---|---|
+| `loki init [--name <proj>]` | 设立分部 | 在新仓库生成 `.loki/project.json`、5 张标准文档、极简 `AGENTS.md`（不覆盖已有）并安全追加 `.gitignore` |
+| `loki status [--json]` | 监控台巡检 | 一屏输出分支/HEAD、写锁、活跃 worktree 时间线、待拍板红灯数、熔断告警与交接新鲜度 |
+| `loki verify --fast \| --full [--json]` | 异常扫描 | 只读核验（`--fast` 毫秒级核心 + 快速插件；`--full` 并发执行全部插件，带超时保护） |
+| `loki dispatch <id> --goal ...` | 开启分支时间线 | 加物理写锁 + 打回滚标 + 建隔离 worktree + 打包最小施工胶囊 + 自动派单或单行降级 |
+| `loki poll <conversation_id> [--timeout 5]` | 追踪变体 | 查询本机 `ConversationService/GetConversation` 子会话运行状态 |
+| `loki weave <id> [--skip-verify]` | 织入时间树 | 校验主仓洁净与测试通过后织回主分支、清理 worktree/分支、清零熔断计数并释放写锁 |
+| `loki prune <id> [--force]` | 一键剪枝 | 强制删除 worktree、分支与回滚标并释放写锁，主分支零痕迹 |
+| `loki fail <id> --reason ... [--conflict]` | 过载熔断 | 记录失败轮次；满 2 轮或 `--conflict` 立即熔断释放写锁并吐出单行「顾问接棒」提示词 |
+| `loki archive [--dry-run] [--limit 150]` | 档案室归档 | 将超限热账本最旧条目按月追加至 `docs/archive/YYYY-MM/` |
+| `loki decide [--list \| P01=采纳 \| --all-recommended]` | 指令签发 | 查看或批量拍板 `DECISIONS_PENDING.md` 并追加落盘至 `PROJECT_DECISIONS.md` |
+| `loki lock status \| acquire \| release [--force]` | 时间门控锁 | 查看或手动管理 `.loki/write_lock.json` 物理写锁 |
 
 ---
 
 ## 核心机制一览
 
-### 1. 强制三层诚实状态（只读核验）
+### 1. 强制三层诚实状态（监控台异常扫描）
 每条检查项与总汇总均严格返回 `exists`、`valid`、`business_success`（`true | false | "UNKNOWN"`）以及显式证据枚举：
 - `OK` · `MISSING_EVIDENCE`（缺本地忽略数据） · `SANDBOX_OUT_OF_SCOPE`（沙箱/外部不可达，诚实报 `UNKNOWN`） · `STALE`（交接基线落后于 `HEAD` 或写锁过期） · `FAILED`
 
-### 2. 四张热账本 + 冷热自动归档 + 待拍板收件箱
+### 2. 四张热账本 + 冷热自动归档 + 待拍板收件箱（管理局档案室）
 - 四张热账本：`PROJECT_COLLABORATION.md` / `PROJECT_CURRENT.md` / `PROJECT_DECISIONS.md` / `PROJECT_RESEARCH.md`，默认硬上限 **150 行**，支持 `archive_order`（`"oldest_first"` / `"newest_first"`），超限条目只追加不覆写滚入 `docs/archive/YYYY-MM/`。
 - `DECISIONS_PENDING.md` 采用极简四要素（`问题 / 推荐 / 不做后果 / 最晚时点`），通过 `loki decide` 批量拍板入账。
 
