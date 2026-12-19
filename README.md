@@ -1,11 +1,19 @@
-# 洛基（Loki / `loki-agent`）
+<p align="center">
+  <img src="assets/hero-banner.jpg" alt="Loki — Multi-Agent & Git Worktree Timeline Kernel" width="100%" />
+</p>
 
-![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(stdlib%20only)-2EA44F)
-![Kernel Size](https://img.shields.io/badge/Kernel-896%20LOC-blue)
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+<h1 align="center">洛基（Loki / <code>loki-agent</code>）</h1>
 
-极轻、零第三方依赖的多 Agent 线程协作、`git worktree` 分支时间线调度与交接基础设施（纯 Python 3 标准库，核心内核 **896 行**）。
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/Dependencies-Zero%20(stdlib%20only)-2EA44F" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/Kernel-896%20LOC-blue" alt="Kernel Size" />
+  <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" />
+</p>
+
+<p align="center">
+  极轻、零第三方依赖的多 Agent 线程协作、<code>git worktree</code> 分支时间线调度与交接基础设施（纯 Python 3 标准库，核心内核 <strong>896 行</strong>）。
+</p>
 
 > Lightweight, zero-dependency multi-agent collaboration & `git worktree` timeline kernel (<900 LOC, pure Python 3 stdlib) with atomic write locks, auto-archiving hot ledgers, 2-round failure fuse, and honest read-only verification.
 
@@ -28,6 +36,12 @@
 ## 核心架构与工作流
 
 采用 **80% 通用内核 + 20% 项目插槽** 分层设计：任意 Git 仓库只需 `.loki/project.json`（及可选只读 `.loki/checks.py`）即可接入，无需修改 Loki 内核。
+
+<p align="center">
+  <img src="assets/timeline-loom.jpg" alt="Loki Timeline Loom — Branch, Weave, and Prune" width="94%" />
+  <br />
+  <em>时间线织布机意象：<code>dispatch</code> 分支隔离 · <code>weave</code> 验过织回主干 · <code>prune</code> 失败零痕迹剪枝</em>
+</p>
 
 ```mermaid
 flowchart LR
@@ -118,6 +132,7 @@ loki decide P01=采纳 --note "确认执行"
 
 ```text
 loki-agent/
+├── assets/                     # 品牌视觉素材（hero-banner.jpg / timeline-loom.jpg / logo.jpg）
 ├── loki/                       # 80% 通用内核（896 行，纯 Python 3 标准库）
 │   ├── plugin_api.py           # 配置加载与只读插件协议
 │   ├── lock.py                 # 原子物理写锁与 TTL 死锁接管

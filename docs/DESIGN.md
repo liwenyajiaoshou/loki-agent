@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../assets/logo.jpg" alt="Loki Logo" width="160" />
+</p>
+
 # 洛基（loki）架构与接口设计稿（Step 0）
 
 > 定位：所有开发项目通用的轻量多 Agent 线程协作、分支时间线调度与交接基础设施。  
