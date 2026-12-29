@@ -5,6 +5,7 @@
 <h1 align="center">洛基（Loki / <code>loki-agent</code>）</h1>
 
 <p align="center">
+  <a href="https://github.com/liwenyajiaoshou/loki-agent/releases/tag/v0.1.2"><img src="https://img.shields.io/badge/Release-v0.1.2-0969DA" alt="Release v0.1.2" /></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+" />
   <img src="https://img.shields.io/badge/Dependencies-Zero%20(stdlib%20only)-2EA44F" alt="Zero Dependencies" />
   <img src="https://img.shields.io/badge/Kernel-900%20LOC-blue" alt="Kernel Size" />
@@ -16,6 +17,8 @@
 </p>
 
 > Inspired by the **Time Variance Authority (TVA)** and **Yggdrasil Time Tree** from *Loki*: guard `main` as the clean Sacred Timeline, isolate every agent task onto its own `git worktree` branched timeline, weave verified branches into the tree (`loki weave`), and prune dead ends with zero trace (`loki prune`). Zero dependencies, ≤900 LOC, pure Python 3 stdlib.
+
+> **最新更新（2026-12-29 · [v0.1.2](https://github.com/liwenyajiaoshou/loki-agent/releases/tag/v0.1.2)）**：新增热账本 **150 行 + 20KB UTF-8 字节双阈值**（`hot_ledger_max_bytes` / `--max-bytes`）与**区块级热归档**（`hot_ledger_sections`），详见 [Release 说明](https://github.com/liwenyajiaoshou/loki-agent/releases/tag/v0.1.2) 与 [docs/PROJECT_CURRENT.md](docs/PROJECT_CURRENT.md)。
 
 ---
 
