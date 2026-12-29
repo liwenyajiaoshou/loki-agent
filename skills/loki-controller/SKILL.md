@@ -1,12 +1,12 @@
 ---
 name: loki-controller
-description: Multi-Agent collaboration, git worktree timeline orchestration, and handoff SOP for Loki-enabled repositories. Anti-conflict rule: ONLY activate on 「主控交接」, 「顾问接棒」, 「同步主控」, or loki dispatch/poll/weave/prune/verify when the current workspace contains `.loki/project.json`; if `.loki/project.json` is absent, immediately yield to the repository's own dedicated Skill.
+description: Multi-Agent collaboration, git worktree timeline orchestration, and handoff SOP for Loki-enabled repositories. Anti-conflict rule: ONLY activate on 「主控交接」, 「顾问接棒」, 「顾问记录」, 「同步主控」, or loki dispatch/poll/weave/prune/verify when the current workspace contains `.loki/project.json`; if `.loki/project.json` is absent, immediately yield to the repository's own dedicated Skill.
 ---
 
 # Loki Controller Skill（多 Agent 主控与交接运行手册）
 
 > **防冲突铁律（跨仓让位边界，最高优先级）**：
-> 1. **仅当当前工作区存在 `.loki/project.json` 时**，本 Skill 才接管「主控交接」「顾问接棒」「同步主控」及相关调度口令；
+> 1. **仅当当前工作区存在 `.loki/project.json` 时**，本 Skill 才接管「主控交接」「顾问接棒」「顾问记录」「同步主控」及相关调度口令；
 > 2. **若当前工作区不存在 `.loki/project.json`**，必须**立即让位**给目标仓库自带的专属 Skill（例如未接入 Loki 的独立仓库自带的专属主控 Skill），严禁全局安装后跨仓抢触发。
 
 本 Skill 面向任意已接入 `.loki/project.json` 的仓库，遵循 **80% 通用内核 + 20% 项目插槽**、**单写 worktree 隔离** 与 **只读诚实核验** 三条核心原则。
@@ -21,6 +21,7 @@ description: Multi-Agent collaboration, git worktree timeline orchestration, and
 |---|---|---|
 | **「主控交接」** | 新线程接棒 / 在任主控写单交接 | 30 秒无损切换主控上下文，保证交接基线新鲜且净室 |
 | **「顾问接棒」** | 2 轮熔断或架构分歧时的独立顾问 | 只读核查 worktree diff 与失败摘要，给出收敛裁决，不碰主分支 |
+| **「顾问记录」** | 顾问线程多轮讨论收敛后一键落盘 | 仅将当前结论写入 `docs/PROJECT_RESEARCH.md` 并输出 `[已记录]` 回执，不改代码与写锁 |
 | **「同步主控」** | 主控回收顾问裁决与 Owner 拍板 | 账本同步落盘并决策原时间线 `weave` 或 `prune` 重开 |
 
 ---
@@ -66,7 +67,14 @@ description: Multi-Agent collaboration, git worktree timeline orchestration, and
    - 只读查看分支差异：`git log --oneline <base>..loki/<task_id>` 与 `git diff <base>..loki/<task_id>`；
    - 查阅 `docs/PROJECT_RESEARCH.md`「接棒摘要」与 `docs/PROJECT_DECISIONS.md` 历史约束。
 3. **输出收敛裁决**：给出明确且可验证的单一收敛路径（三选一：① 原分支最小补丁修复后继续验收；② 放弃当前路径 `prune` 剪枝重开；③ 提炼为 `DECISIONS_PENDING.md` 四要素请 Owner 拍板）。
-4. **登记研究账本**：将收敛结论登记到 `docs/PROJECT_RESEARCH.md`（同步更新「接棒摘要」并在 `<!-- loki:pin-end -->` 下方追加条目），最后向 Owner 提供一行「同步主控」提示词。
+4. **登记研究账本与明确回执**：将收敛结论登记到 `docs/PROJECT_RESEARCH.md`（同步更新「接棒摘要」并在 `<!-- loki:pin-end -->` 下方追加条目）。**只有实际完成文件写入后**，才在回复末尾输出固定回执：`[已记录] docs/PROJECT_RESEARCH.md（接棒摘要已更新，未改代码与写锁）` 并附一行「同步主控」提示词；若仍在讨论发散或证据不足尚未写入文件，必须明确输出 `[未记录] 当前仍在讨论中，未改动项目文件`。
+
+### 随时落盘口令：「顾问记录」
+- **适用场景**：在顾问线程中经过多轮追问才收敛出结论时，无需重走「顾问接棒」开场取证，Owner 只需发送「顾问记录」。
+- **执行动作（严格不动代码与写锁）**：
+  1. 提炼当前讨论已确认的结论（含三选一去向、关键证据或待拍板四要素），不抄写聊天原文；
+  2. 写入 `docs/PROJECT_RESEARCH.md`（同步更新「接棒摘要」并在 `<!-- loki:pin-end -->` 下方追加条目）；若当前尚无明确结论、无法落盘，须直接说明缺口并输出 `[未记录] 尚无收敛结论，未改动项目文件`；
+  3. 完成写入后，固定回复 `[已记录] docs/PROJECT_RESEARCH.md（接棒摘要已更新，未改代码与写锁）`，并给出一行可直接发往主控线程的「同步主控」提示词。
 
 ---
 

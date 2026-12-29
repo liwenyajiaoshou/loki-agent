@@ -270,9 +270,13 @@ class TestSkillStructure(unittest.TestCase):
 
         self.assertIn("name: loki-controller", frontmatter)
         self.assertIn("description:", frontmatter)
-        for keyword in ("主控交接", "顾问接棒", "同步主控"):
+        for keyword in ("主控交接", "顾问接棒", "顾问记录", "同步主控"):
             self.assertIn(keyword, frontmatter)
             self.assertIn(keyword, body)
+
+        # Verify advisor recording receipt markers
+        for marker in ("[已记录]", "[未记录]"):
+            self.assertIn(marker, body)
 
         # Verify bidirectional 主控交接 SOP (new thread vs active controller)
         for token in ("新线程", "在任主控", "loki status", "loki verify --fast", "loki archive", "handoff_head", "git status -s"):

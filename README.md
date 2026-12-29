@@ -141,7 +141,7 @@ loki decide P01=采纳 --note "确认执行"
 - `DECISIONS_PENDING.md` 采用极简四要素（`问题 / 推荐 / 不做后果 / 最晚时点`），通过 `loki decide` 批量拍板入账。
 
 ### 3. 跨仓防冲突全局 Skill
-[skills/loki-controller/SKILL.md](skills/loki-controller/SKILL.md) 覆盖 `主控交接` / `顾问接棒` / `同步主控` 双向分流 SOP，并在顶部声明铁律：**仅当当前工作区存在 `.loki/project.json` 时才激活**；缺失时立即让位给目标仓库自身的专属 Skill，避免全局安装后跨仓抢触发。
+[skills/loki-controller/SKILL.md](skills/loki-controller/SKILL.md) 覆盖 `主控交接` / `顾问接棒` / `顾问记录` / `同步主控` SOP，并在顶部声明铁律：**仅当当前工作区存在 `.loki/project.json` 时才激活**；缺失时立即让位给目标仓库自身的专属 Skill，避免全局安装后跨仓抢触发。
 
 ### 4. 自动派单与零依赖单行降级
 - `.loki/project.json` 中的 `dispatch.default_model` 默认设为 `"default"`，可按你的模型与运行环境自行配置。
@@ -165,7 +165,7 @@ loki-agent/
 │   └── cli.py                  # 统一 CLI 与一屏战情 loki status
 ├── templates/                  # loki init 脚手架模板（热账本 / project.json / checks.py / AGENTS.md）
 ├── examples/complex_ref/       # 复杂业务项目 20% 插件插槽范例（演示三层诚实状态）
-├── skills/loki-controller/     # 全局 Skill（支持主控交接 / 顾问接棒 / 同步主控）
+├── skills/loki-controller/     # 全局 Skill（支持主控交接 / 顾问接棒 / 顾问记录 / 同步主控）
 ├── docs/                       # 架构设计（DESIGN.md）与自举热账本
 ├── tests/                      # 27 项真实临时 Git 仓离线 E2E 测试
 ├── bin/loki                    # 软链安全 CLI 入口
