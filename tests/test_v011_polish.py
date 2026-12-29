@@ -42,7 +42,7 @@ def _init_git(root: Path) -> None:
 
 class TestPolish1InitAndWeaveGuard(unittest.TestCase):
     def test_init_empty_repo_and_non_destructive_existing_gitignore_and_agents(self) -> None:
-        self.assertEqual(__version__, "0.1.1")
+        self.assertEqual(__version__, "0.1.2")
         with tempfile.TemporaryDirectory() as td:
             # 1. Empty repo: creates .gitignore (3 entries) + AGENTS.md matching template
             empty = Path(td) / "empty_proj"

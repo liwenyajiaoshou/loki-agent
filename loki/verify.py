@@ -5,7 +5,7 @@ import concurrent.futures, json, re, subprocess, time
 from pathlib import Path
 from typing import Any
 from .lock import lock_status
-from .memory import HOT_LEDGER_KEYS, list_pending_decisions
+from .memory import DEFAULT_MAX_BYTES, HOT_LEDGER_KEYS, list_pending_decisions, measure_hot_scope
 from .plugin_api import STATE_DEFAULTS, CheckResult, load_config, load_plugin_checks, normalize_check_result
 
 _HANDOFF_RE = re.compile(r"handoff_head[`\"'\s]*[:：]\s*[`\"']?([A-Za-z0-9_./-]+)[`\"']?")
@@ -59,6 +59,8 @@ def _check_handoff(root: Path, cfg: dict[str, Any], ok_hd: bool, head_sha: str, 
 def _builtin_checks(root: Path, cfg: dict[str, Any]) -> tuple[list[CheckResult], dict[str, Any]]:
     meta: dict[str, Any] = {"handoff_stale": False, "handoff_behind": 0, "handoff_summaries": [], "pending_decisions": 0}
     ledgers, limit = cfg.get("ledgers", {}), int(cfg.get("hot_ledger_max_lines", 150))
+    raw_b, sections = cfg.get("hot_ledger_max_bytes", DEFAULT_MAX_BYTES), cfg.get("hot_ledger_sections") or {}
+    b_lim = int(raw_b) if raw_b is not None and int(raw_b) > 0 else None
     t0 = time.perf_counter()
     ok_st, st_out = _git(root, "status", "--porcelain=v1", "-b")
     ok_hd, head_sha = _git(root, "rev-parse", "HEAD") if ok_st else (False, "")
@@ -75,15 +77,18 @@ def _builtin_checks(root: Path, cfg: dict[str, Any]) -> tuple[list[CheckResult],
     )
     t0, missing, over = time.perf_counter(), [], []
     for k in HOT_LEDGER_KEYS:
-        rel = ledgers.get(k)
+        rel, sec = ledgers.get(k), sections.get(k)
         if not rel or not (root / rel).is_file():
             missing.append(rel or k)
-        elif (cnt := len((root / rel).read_text(encoding="utf-8").splitlines())) > limit:
-            over.append(f"{rel}({cnt}>{limit})")
+        else:
+            cnt, b_cnt = measure_hot_scope((root / rel).read_text(encoding="utf-8").splitlines(), sec)
+            if cnt > limit or (b_lim is not None and b_cnt > b_lim):
+                over.append(f"{rel}({cnt}L/{b_cnt/1024:.1f}KB)")
+    ok_label = f"4/4 within {limit}L/{b_lim/1024:.0f}KB" if b_lim else f"4/4 within {limit} lines"
     c_led = (
         _mk("hot_ledgers", "MISSING_EVIDENCE", f"missing: {', '.join(missing)}", t0) if missing
         else (_mk("hot_ledgers", "FAILED", f"over limit: {', '.join(over)}", t0, va=True) if over
-              else _mk("hot_ledgers", "OK", f"4/4 within {limit} lines", t0))
+              else _mk("hot_ledgers", "OK", ok_label, t0))
     )
     t0, pend_rel = time.perf_counter(), ledgers.get("pending_decisions", "docs/DECISIONS_PENDING.md")
     if not (root / pend_rel).is_file():

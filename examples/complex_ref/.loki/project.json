@@ -7,6 +7,10 @@
   "archive_dir": "docs/archive",
   "archive_order": "oldest_first",
   "hot_ledger_max_lines": 150,
+  "hot_ledger_max_bytes": 20480,
+  "hot_ledger_sections": {
+    "research": "## 接棒摘要"
+  },
   "lock_ttl_minutes": 90,
   "fuse_max_rounds": 2,
   "default_test_cmd": "python3 -m unittest discover -s tests -p 'test_*.py'",

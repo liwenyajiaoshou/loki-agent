@@ -14,7 +14,7 @@ STATE_DEFAULTS: dict[str, tuple[Any, Any, Any]] = {
 }
 DEFAULT_CONFIG: dict[str, Any] = {
     "schema_version": 1, "project_name": "", "display_name": "", "default_branch": "main",
-    "docs_dir": "docs", "archive_dir": "docs/archive", "archive_order": "oldest_first", "hot_ledger_max_lines": 150,
+    "docs_dir": "docs", "archive_dir": "docs/archive", "archive_order": "oldest_first", "hot_ledger_max_lines": 150, "hot_ledger_max_bytes": 20480, "hot_ledger_sections": {},
     "lock_ttl_minutes": 90, "fuse_max_rounds": 2,
     "default_test_cmd": "python3 -m unittest discover -s tests -p 'test_*.py'",
     "ledgers": {

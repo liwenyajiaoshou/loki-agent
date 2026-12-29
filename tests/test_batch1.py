@@ -56,7 +56,7 @@ class TestWriteLock(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             (root / ".loki").mkdir()
-            self.assertEqual(__version__, "0.1.1")
+            self.assertEqual(__version__, "0.1.2")
             self.assertFalse(lock_status(root)["locked"])
 
             # 1. Acquire lock

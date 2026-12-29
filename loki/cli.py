@@ -91,7 +91,7 @@ def _build_parser() -> argparse.ArgumentParser:
     _add(lsub, "status", common, [])
     _add(lsub, "acquire", common, [("task_id", {}), ("--holder", {"default": "loki"}), ("--branch", {"default": ""}), ("--worktree", {"default": ""}), ("--reason", {"default": ""}), ("--ttl", {"type": float, "default": None})])
     _add(lsub, "release", common, [("--task", {"default": None}), ("--force", {"action": "store_true"})])
-    _add(sub, "archive", common, [("--dry-run", {"action": "store_true"}), ("--limit", {"type": int, "default": None})])
+    _add(sub, "archive", common, [("--dry-run", {"action": "store_true"}), ("--limit", {"type": int, "default": None}), ("--max-bytes", {"type": int, "default": None})])
     _add(sub, "decide", common, [("--list", {"action": "store_true"}), ("--all-recommended", {"action": "store_true"}), ("--note", {"default": ""}), ("pairs", {"nargs": "*"})])
     _add(sub, "dispatch", common, [("task_id", {}), ("--goal", {"required": True}), ("--files", {"action": "append", "default": []}), ("--test-cmd", {"default": None}), ("--assert", {"dest": "assertions", "action": "append", "default": []}), ("--holder", {"default": "executor"}), ("--ttl", {"type": float, "default": None}), ("--no-auto", {"action": "store_true"})])
     _add(sub, "fail", common, [("task_id", {}), ("--reason", {"required": True}), ("--conflict", {"action": "store_true"})])
@@ -116,8 +116,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "lock":
             _emit(lock_status(root) if args.lock_cmd == "status" else (acquire_lock(root, args.task_id, args.holder, args.branch, args.worktree, args.reason, args.ttl) if args.lock_cmd == "acquire" else release_lock(root, args.task, args.force)), as_json)
         elif args.cmd == "archive":
-            res = archive_all(root, max_lines=args.limit, dry_run=args.dry_run)
-            _emit(res, as_json, [f"archived={res['archived_count']} limit={res['max_lines']} dry_run={res['dry_run']}"])
+            res = archive_all(root, max_lines=args.limit, max_bytes=args.max_bytes, dry_run=args.dry_run)
+            _emit(res, as_json, [f"archived={res['archived_count']} limit={res['max_lines']}L/{res['max_bytes'] or 'off'}B dry_run={res['dry_run']}"])
         elif args.cmd == "decide":
             if args.list or (not args.all_recommended and not args.pairs):
                 items = list_pending_decisions(root)

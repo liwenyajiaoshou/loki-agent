@@ -12,35 +12,28 @@ class LockConflictError(RuntimeError):
         super().__init__(message)
         self.lock_info = lock_info or {}
 
-def lock_path(root: Path) -> Path:
-    return Path(root).resolve() / ".loki" / "write_lock.json"
+def lock_path(root: Path) -> Path: return Path(root).resolve() / ".loki" / "write_lock.json"
 
 def _parse_iso(value: str | None) -> datetime | None:
-    if not value:
-        return None
+    if not value: return None
     try:
         dt = datetime.fromisoformat(value)
         return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
-    except ValueError:
-        return None
+    except ValueError: return None
 
 def read_lock(root: Path) -> dict[str, Any] | None:
     lp = lock_path(root)
-    if not lp.is_file():
-        return None
+    if not lp.is_file(): return None
     try:
         data = json.loads(lp.read_text(encoding="utf-8"))
         return data if isinstance(data, dict) else {"task_id": "CORRUPT", "corrupt": True}
-    except (OSError, json.JSONDecodeError):
-        return {"task_id": "CORRUPT", "corrupt": True}
+    except (OSError, json.JSONDecodeError): return {"task_id": "CORRUPT", "corrupt": True}
 
 def lock_status(root: Path, now: datetime | None = None) -> dict[str, Any]:
     info = read_lock(root)
-    if info is None:
-        return {"locked": False, "stale": False, "remaining_seconds": 0, "lock": None}
+    if info is None: return {"locked": False, "stale": False, "remaining_seconds": 0, "lock": None}
     exp = _parse_iso(info.get("expires_at"))
-    if info.get("corrupt") or exp is None:
-        return {"locked": True, "stale": True, "remaining_seconds": 0, "lock": info}
+    if info.get("corrupt") or exp is None: return {"locked": True, "stale": True, "remaining_seconds": 0, "lock": info}
     remaining = int((exp - (now or datetime.now(timezone.utc))).total_seconds())
     return {"locked": True, "stale": remaining <= 0, "remaining_seconds": max(0, remaining), "lock": info}
 

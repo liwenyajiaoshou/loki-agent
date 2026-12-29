@@ -1,10 +1,15 @@
 # PROJECT_CURRENT（当前状态）
 
 - `handoff_head`: `BOOTSTRAP`
-- `updated_at`: `2026-12-19`
-- `phase`: `v0.1.1 公开版本基线（可直接使用 ./install.sh 安装）`
+- `updated_at`: `2026-12-29`
+- `phase`: `v0.1.2 公开版本基线（双阈值与区块级热归档，27/27 离线全绿）`
 
 <!-- loki:pin-end -->
+
+### 2026-12-29 v0.1.2 双阈值与区块级热归档升级
+- **行数 + UTF-8 字节双阈值**：新增 `hot_ledger_max_bytes`（默认 `20480`，即 20KB）与 `loki archive --max-bytes`；`loki verify --fast` 同步按行/KB 双检，防止少行长段落隐藏膨胀。
+- **区块级热账本范围**：新增 `hot_ledger_sections`（如 `{"research": "## 接棒摘要"}`），仅核验与归档指定二级标题热区，完整保留顶部索引与下方参考长表。
+- **同步与验证**：同步更新 `.loki/project.json`、`templates/project.json`、`examples/complex_ref/.loki/project.json`、`skills/loki-controller/SKILL.md` 与 `README.md`，新增 `tests/test_v012_dual_budget.py` 并统一 `__version__` 为 `0.1.2`；内核总行数 **900 行（≤ 900）** 纯标准库，离线测试 **27/27 全绿**。
 
 ### 2026-12-19 v0.1.1 公开版本发布
 - **通用内核（896 行纯 Python 3 标准库，零第三方依赖）**：`plugin_api.py`、`lock.py`、`memory.py`、`verify.py`、`timeline.py`、`dispatch.py`、`cli.py`。

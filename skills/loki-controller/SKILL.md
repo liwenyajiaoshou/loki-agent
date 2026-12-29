@@ -32,7 +32,7 @@ description: Multi-Agent collaboration, git worktree timeline orchestration, and
 ### A. 新线程 30 秒接棒 SOP
 1. **一屏战情**：在仓库根目录运行 `loki status`，快速获取分支/HEAD、写锁状态、活跃 worktree 时间线、待拍板红灯数、熔断告警与交接新鲜度。
 2. **极速只读核验**：运行 `loki verify --fast`（必要时补跑 `loki verify --full`）；若 `handoff_freshness` 报 `STALE`，必须结合落后 commit 摘要补齐事实，严禁盲信旧文档。
-3. **速读四张热账本与收件箱**：依次只读（均 ≤150 行）：
+3. **速读四张热账本与收件箱**：依次只读（均 ≤150 行且 ≤20KB，支持按 `hot_ledger_sections` 仅卡热区如 `## 接棒摘要`）：
    - `docs/PROJECT_CURRENT.md`（当前阶段与 `handoff_head`）
    - `docs/DECISIONS_PENDING.md`（存在待拍板红灯时优先向 Owner 播报四要素：`问题 / 推荐 / 不做后果 / 最晚时点`）
    - `docs/PROJECT_RESEARCH.md` 顶部「接棒摘要」
@@ -40,7 +40,7 @@ description: Multi-Agent collaboration, git worktree timeline orchestration, and
 4. **大白话确认接棒**：用简洁直白的中文播报：① 当前分支/提交与 `verify` 结果（如实披露 `MISSING_EVIDENCE` / `SANDBOX_OUT_OF_SCOPE`）；② 写锁、时间线与熔断现场；③ 待拍板红灯；④ 建议的下一步动作，等待或继续执行已授权工作。
 
 ### B. 在任主控写单交接 SOP
-1. **冷热瘦身**：执行 `loki archive`，确保四张热账本全部 ≤150 行（超限最旧条目自动追加至 `docs/archive/YYYY-MM/`）。
+1. **冷热瘦身**：执行 `loki archive`，确保四张热账本全部 ≤150 行且 ≤20KB（防少行长段落隐藏膨胀；超限条目自动追加至 `docs/archive/YYYY-MM/`，配置了 `hot_ledger_sections` 的账本仅裁热区不动下文）。
 2. **锚定 `handoff_head`**：取主分支最新 commit（`git rev-parse --short HEAD`），更新 `docs/PROJECT_CURRENT.md` 置顶区的 `- \`handoff_head\`: \`<SHA>\``、当前阶段、已完成事项与下一步入口。
 3. **净室自检**：
    - 执行 `loki verify --fast`，确认交接状态为 `OK` 且四张热账本未超限；
@@ -95,7 +95,7 @@ description: Multi-Agent collaboration, git worktree timeline orchestration, and
 | `loki fail <id> --reason "..." [--conflict]` | 记录失败轮次；满 2 轮或 `--conflict` 立即熔断释放写锁并输出顾问提示词 |
 | `loki weave <id> [--verify-mode fast\|full] [--skip-verify]` | 验收通过后将 `loki/<id>` 织回主分支，清理现场并释放写锁 |
 | `loki prune <id>` | 强制删除 worktree、分支与回滚标并释放写锁，主分支零痕迹 |
-| `loki archive [--dry-run] [--limit 150]` | 超限热账本最旧条目追加至 `docs/archive/YYYY-MM/` |
+| `loki archive [--dry-run] [--limit 150] [--max-bytes 20480]` | 超限热账本（行数或字节双阈值，支持区块范围）条目追加至 `docs/archive/YYYY-MM/` |
 | `loki decide [--list \| P01=采纳 \| --all-recommended]` | 查看或批量拍板 `DECISIONS_PENDING.md` 并追加入 `PROJECT_DECISIONS.md` |
 | `loki lock status \| acquire \| release [--force]` | 查看或手动管理 `.loki/write_lock.json` 物理写锁 |
 

@@ -7,15 +7,15 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+" />
   <img src="https://img.shields.io/badge/Dependencies-Zero%20(stdlib%20only)-2EA44F" alt="Zero Dependencies" />
-  <img src="https://img.shields.io/badge/Kernel-896%20LOC-blue" alt="Kernel Size" />
+  <img src="https://img.shields.io/badge/Kernel-900%20LOC-blue" alt="Kernel Size" />
   <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" />
 </p>
 
 <p align="center">
-  灵感源自《洛基》剧集中的<strong>时间管理局（TVA）与时间树（Yggdrasil）</strong>——将 <code>main</code> 守护为始终洁净的「神圣时间线」，把每个 Agent 任务隔离到独立的 <code>git worktree</code> 分支时间线；验收通过即织入主干时间树（<code>loki weave</code>），路线失败即零痕迹剪枝（<code>loki prune</code>）。纯 Python 3 标准库，核心内核仅 <strong>896 行</strong>。
+  灵感源自《洛基》剧集中的<strong>时间管理局（TVA）与时间树（Yggdrasil）</strong>——将 <code>main</code> 守护为始终洁净的「神圣时间线」，把每个 Agent 任务隔离到独立的 <code>git worktree</code> 分支时间线；验收通过即织入主干时间树（<code>loki weave</code>），路线失败即零痕迹剪枝（<code>loki prune</code>）。纯 Python 3 标准库，核心内核仅 <strong>900 行</strong>。
 </p>
 
-> Inspired by the **Time Variance Authority (TVA)** and **Yggdrasil Time Tree** from *Loki*: guard `main` as the clean Sacred Timeline, isolate every agent task onto its own `git worktree` branched timeline, weave verified branches into the tree (`loki weave`), and prune dead ends with zero trace (`loki prune`). Zero dependencies, <900 LOC, pure Python 3 stdlib.
+> Inspired by the **Time Variance Authority (TVA)** and **Yggdrasil Time Tree** from *Loki*: guard `main` as the clean Sacred Timeline, isolate every agent task onto its own `git worktree` branched timeline, weave verified branches into the tree (`loki weave`), and prune dead ends with zero trace (`loki prune`). Zero dependencies, ≤900 LOC, pure Python 3 stdlib.
 
 ---
 
@@ -32,7 +32,7 @@
 | **时间门控写锁（Temporal Lock）** | `O_CREAT \| O_EXCL` 原子物理写锁 + TTL 死锁自动接管，严防多变体并发互踩 | `loki lock` |
 | **时间管理局监控台（Timeline Monitor）** | 2 秒一屏战情总览 + 毫秒级只读核验，三层诚实状态绝不粉饰就绪 | `loki status` / `loki verify` |
 | **时间织布机过载熔断（Loom Meltdown Fuse）** | 连续 2 轮失败或架构分歧立即熔断：自动释放写锁、保留现场并吐出单行「顾问接棒」提示词 | `loki fail` |
-| **管理局档案室与签发台（Archives & Directives）** | 四张热账本严守 150 行上限自动按月冷归档，待拍板四要素批量签发落盘 | `loki archive` / `loki decide` |
+| **管理局档案室与签发台（Archives & Directives）** | 四张热账本严守 150 行 + 20KB 字节双阈值（支持区块级热区控制）自动按月冷归档，待拍板四要素批量签发落盘 | `loki archive` / `loki decide` |
 
 > 说明：本项目是致敬时间线叙事意象的独立开源工程工具，与 Marvel / Disney 无任何隶属或授权关系。
 
@@ -46,7 +46,7 @@
 |---|---|
 | 多个 Agent 同时改同一工作区导致文件互踩 | **原子物理写锁**（`O_CREAT \| O_EXCL`）+ TTL 死锁自动接管 |
 | 试验性改动直接污染 `main` 主分支 | **`git worktree` 时间线隔离** + 回滚标，验过再织回，失败零痕迹剪枝 |
-| 交接文档越滚越大，新线程塞爆 Token | **四张热账本 150 行硬上限**，超限最旧条目自动按月追加至冷归档 |
+| 交接文档越滚越大，新线程塞爆 Token | **四张热账本 150 行 + 20KB UTF-8 字节双阈值**（防少行长段落隐藏膨胀），支持 `hot_ledger_sections` 仅裁热区，超限自动按月追加至冷归档 |
 | 失败循环反复空转烧额度 | **两轮失败 / 架构分歧自动熔断**，释放写锁并生成零换行单行「顾问接棒」提示词 |
 | 检查脚本把“没权限看 / 缺本地文件”误报成“一切正常” | **强制三层诚实状态**（`exists / valid / business_success`）与 5 级证据枚举，绝不猜测就绪 |
 
@@ -121,7 +121,7 @@ loki decide P01=采纳 --note "确认执行"
 | `loki weave <id> [--skip-verify]` | 织入时间树 | 校验主仓洁净与测试通过后织回主分支、清理 worktree/分支、清零熔断计数并释放写锁 |
 | `loki prune <id> [--force]` | 一键剪枝 | 强制删除 worktree、分支与回滚标并释放写锁，主分支零痕迹 |
 | `loki fail <id> --reason ... [--conflict]` | 过载熔断 | 记录失败轮次；满 2 轮或 `--conflict` 立即熔断释放写锁并吐出单行「顾问接棒」提示词 |
-| `loki archive [--dry-run] [--limit 150]` | 档案室归档 | 将超限热账本最旧条目按月追加至 `docs/archive/YYYY-MM/` |
+| `loki archive [--dry-run] [--limit 150] [--max-bytes 20480]` | 档案室归档 | 将超限热账本（行数或字节双阈值，支持区块范围）条目按月追加至 `docs/archive/YYYY-MM/` |
 | `loki decide [--list \| P01=采纳 \| --all-recommended]` | 指令签发 | 查看或批量拍板 `DECISIONS_PENDING.md` 并追加落盘至 `PROJECT_DECISIONS.md` |
 | `loki lock status \| acquire \| release [--force]` | 时间门控锁 | 查看或手动管理 `.loki/write_lock.json` 物理写锁 |
 
@@ -134,7 +134,7 @@ loki decide P01=采纳 --note "确认执行"
 - `OK` · `MISSING_EVIDENCE`（缺本地忽略数据） · `SANDBOX_OUT_OF_SCOPE`（沙箱/外部不可达，诚实报 `UNKNOWN`） · `STALE`（交接基线落后于 `HEAD` 或写锁过期） · `FAILED`
 
 ### 2. 四张热账本 + 冷热自动归档 + 待拍板收件箱（管理局档案室）
-- 四张热账本：`PROJECT_COLLABORATION.md` / `PROJECT_CURRENT.md` / `PROJECT_DECISIONS.md` / `PROJECT_RESEARCH.md`，默认硬上限 **150 行**，支持 `archive_order`（`"oldest_first"` / `"newest_first"`），超限条目只追加不覆写滚入 `docs/archive/YYYY-MM/`。
+- 四张热账本：`PROJECT_COLLABORATION.md` / `PROJECT_CURRENT.md` / `PROJECT_DECISIONS.md` / `PROJECT_RESEARCH.md`，默认硬上限 **150 行 + 20KB UTF-8 字节双阈值**（防少行长段落隐藏膨胀），支持 `archive_order`（`"oldest_first"` / `"newest_first"`）与 `hot_ledger_sections`（如 `{"research": "## 接棒摘要"}`，仅核验与归档指定热区、保留下文参考长表），超限条目只追加不覆写滚入 `docs/archive/YYYY-MM/`。
 - `DECISIONS_PENDING.md` 采用极简四要素（`问题 / 推荐 / 不做后果 / 最晚时点`），通过 `loki decide` 批量拍板入账。
 
 ### 3. 跨仓防冲突全局 Skill
@@ -152,7 +152,7 @@ loki decide P01=采纳 --note "确认执行"
 ```text
 loki-agent/
 ├── assets/                     # 品牌视觉素材（hero-banner.jpg / timeline-loom.jpg / logo.jpg）
-├── loki/                       # 80% 通用内核（896 行，纯 Python 3 标准库）
+├── loki/                       # 80% 通用内核（900 行，纯 Python 3 标准库）
 │   ├── plugin_api.py           # 配置加载与只读插件协议
 │   ├── lock.py                 # 原子物理写锁与 TTL 死锁接管
 │   ├── memory.py               # 四张热账本冷热归档与批量拍板
@@ -164,7 +164,7 @@ loki-agent/
 ├── examples/complex_ref/       # 复杂业务项目 20% 插件插槽范例（演示三层诚实状态）
 ├── skills/loki-controller/     # 全局 Skill（支持主控交接 / 顾问接棒 / 同步主控）
 ├── docs/                       # 架构设计（DESIGN.md）与自举热账本
-├── tests/                      # 24 项真实临时 Git 仓离线 E2E 测试
+├── tests/                      # 27 项真实临时 Git 仓离线 E2E 测试
 ├── bin/loki                    # 软链安全 CLI 入口
 └── install.sh                  # 一键安装 / 预览 / 卸载脚本
 ```
